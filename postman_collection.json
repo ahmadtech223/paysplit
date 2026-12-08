@@ -2,11 +2,11 @@
   "info": {
     "name": "PaySplit API Collection",
     "_postman_id": "a7b9f110-1234-4a5b-9c8d-001122334455",
-    "description": "End-to-end API collection for PaySplit automated salary routing engine.",
+    "description": "End-to-end API collection for PaySplit automated salary routing engine. Defaults to the live Render deployment (change baseUrl to http://localhost:8000 for local dev).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8000" },
+    { "key": "baseUrl", "value": "https://paysplit-api-8ej6.onrender.com" },
     { "key": "accessToken", "value": "" },
     { "key": "refreshToken", "value": "" },
     { "key": "virtualAccountNumber", "value": "" },

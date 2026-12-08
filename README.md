@@ -2,6 +2,11 @@
 
 PaySplit is a fintech backend API and execution engine that automatically routes a user's incoming salary across internal savings vaults and external beneficiary bank accounts according to priority-ordered user rules.
 
+- **Live API:** https://paysplit-api-8ej6.onrender.com
+- **Swagger UI (`/docs`):** https://paysplit-api-8ej6.onrender.com/docs
+- **ReDoc (`/redoc`):** https://paysplit-api-8ej6.onrender.com/redoc
+- **Health Check:** https://paysplit-api-8ej6.onrender.com/health
+
 ## Overview of Approach
 
 PaySplit is designed around five core engineering principles for reliable financial automation (see [TOOL_CHOICE.md](TOOL_CHOICE.md) for deep-dive architectural rationale and trade-offs):
@@ -176,11 +181,15 @@ pytest -v
 
 ### Live API URL
 
-> Update this URL with the exact subdomain Render assigns after clicking **Apply** above (by default `https://paysplit-api.onrender.com`, or with a Render suffix if that name is taken):
+Deployed live on Render Free Tier via [render.yaml](render.yaml):
 
-- **Live Base URL (after Render deploy):** `https://paysplit-api.onrender.com` *(pending your Render Blueprint deploy)*
-- **Swagger UI:** `https://paysplit-api.onrender.com/docs`
-- **Health Check:** `https://paysplit-api.onrender.com/health`
+- **Live Base URL:** https://paysplit-api-8ej6.onrender.com
+- **Swagger UI:** https://paysplit-api-8ej6.onrender.com/docs
+- **ReDoc:** https://paysplit-api-8ej6.onrender.com/redoc
+- **OpenAPI JSON:** https://paysplit-api-8ej6.onrender.com/openapi.json
+- **Health Check:** https://paysplit-api-8ej6.onrender.com/health
+
+> Note: Render free-tier instances spin down after inactivity, so the first request after idle may take ~30–50 seconds to cold-start.
 
 ### Other Platforms
 - **Railway:** [railway.json](railway.json) configures Dockerfile build, `/health` readiness checks, and automatic restarts. Add a PostgreSQL plugin in Railway and set `JWT_SECRET_KEY` and `PAYSTACK_WEBHOOK_SECRET`.

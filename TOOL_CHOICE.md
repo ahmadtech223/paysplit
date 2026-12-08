@@ -88,8 +88,14 @@ The ledger consists of three core tables:
 
 ## 7. Deployment Platform
 
-**Choice:** Dockerized deployment (`Dockerfile` + `docker-compose.yml`) with ready-to-use `render.yaml` and `railway.json`.
+**Choice:** **Render Free Tier** (`render.yaml` Blueprint) with Dockerized runtime (`Dockerfile`) + managed PostgreSQL (`paysplit-db`), alongside `docker-compose.yml` for local development and `Procfile` / `railway.json` for PaaS portability.
 
-**Why:**
-- Containerizing `alembic upgrade head && uvicorn app.main:app` ensures identical migrations and runtime behavior across local Docker Compose, Render, Railway, and Koyeb.
-- `Settings.derive_database_urls` automatically normalizes `postgres://` (used by some PaaS providers) into both `postgresql+asyncpg://` (for FastAPI) and `postgresql+psycopg2://` (for Alembic and APScheduler's sync `SQLAlchemyJobStore`).
+**Live Production URL:** https://paysplit-api-8ej6.onrender.com (Swagger UI: https://paysplit-api-8ej6.onrender.com/docs)
+
+**Why Render Free Tier:**
+- **Zero-cost full stack:** Render's free Blueprint provisions both a Docker web service and a managed PostgreSQL database from a single declarative `render.yaml` file, auto-generating `JWT_SECRET_KEY` and `PAYSTACK_WEBHOOK_SECRET`.
+- **Consistent migrations & startup:** Containerizing `alembic upgrade head && uvicorn app.main:app` guarantees identical schema migrations and runtime behavior across local Docker Compose and Render.
+- **URL normalization:** `Settings.derive_database_urls` automatically normalizes Render's `postgres://` / `postgresql://` connection string into both `postgresql+asyncpg://` (for FastAPI) and `postgresql+psycopg2://` (for Alembic and APScheduler's sync `SQLAlchemyJobStore`).
+
+**Trade-offs vs. alternatives:**
+- **Render vs. Railway / Fly.io:** Railway's free trial expires into usage-based billing, and Fly.io requires card verification for many regions; Render provides a predictable free web service + Blueprint IaC out of the box. The main trade-off on Render's free tier is cold-start latency (~30–50s after 15 minutes of inactivity) and single-instance execution, which pairs cleanly with our in-process `APScheduler` design.
