@@ -1,0 +1,141 @@
+# PaySplit — Automated Salary Routing Engine
+
+PaySplit is a fintech backend API and execution engine that automatically routes a user's incoming salary across internal savings vaults and external beneficiary bank accounts according to priority-ordered user rules.
+
+## Key Capabilities
+
+- **Auth & KYC Onboarding:** JWT authentication (access + rotating refresh tokens, bcrypt hashing, rate limiting) and BVN/NIN verification that provisions a dedicated virtual bank account per verified user.
+- **Immutable Double-Entry Ledger:** Every kobo/cent movement records balanced `DEBIT` and `CREDIT` lines in `ledger_entries` under an idempotent `transactions` header. All amounts are stored as `BigInteger` minor units (never floats).
+- **Priority Split Rules Engine:** Supports `PERCENTAGE` and `FIXED` rules targeting `SAVINGS_VAULT` sub-accounts or `EXTERNAL_BANK` transfers, with 100% percentage cap validation and configurable insufficient-funds policies (`SKIP_AND_CONTINUE`, `PARTIAL_FILL`, `STOP_ON_SHORTFALL`).
+- **Webhook & Sandbox Inflows:** HMAC-SHA512 verified `POST /webhooks/salary-inflow` plus `POST /dev/simulate-inflow` backed by a swappable `PaymentGatewayAdapter` (`MockPaystackAdapter` / `PaystackPaymentAdapter`).
+- **Pay Cycle Scheduling & Retry Worker:** `APScheduler` backed by a SQLAlchemy job store checks upcoming pay-cycle reminders, runs optional wallet-funded standing splits, and retries failed external payouts with exponential backoff and automatic ledger reversal on exhaustion.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    Employer["Employer Payroll / Bank"] -->|"Deposit to Dedicated Virtual Account"| Gateway["Payment Gateway (Paystack / Mock)"]
+    Gateway -->|"POST /webhooks/salary-inflow (HMAC-SHA512)"| API["FastAPI Application"]
+    Dev["Developer / Demo Client"] -->|"POST /dev/simulate-inflow"| API
+
+    API --> Inflow["InflowService"]
+    Inflow -->|"1. Credit Main Wallet (Idempotent)"| Ledger["Double-Entry Ledger Service"]
+    Inflow -->|"2. Plan Priority Allocations"| Engine["Split Rules Engine"]
+
+    Engine -->|"Internal Savings Deposit"| Ledger
+    Engine -->|"External Transfer Settlement"| Ledger
+    Engine -->|"Dispatch Payout"| Gateway
+
+    Worker["APScheduler Worker"] -->|"Pay Cycle Reminders & Standing Splits"| Engine
+    Worker -->|"Exponential Backoff Retries / Reversals"| Gateway
+    Worker -->|"Reversal Entries"| Ledger
+
+    Ledger --> DB[("PostgreSQL / SQLite")]
+    Worker --> DB
+```
+
+## Project Structure
+
+```text
+paysplit/
+├── alembic/                    # Alembic migrations & environment
+├── app/
+│   ├── api/
+│   │   ├── deps.py             # JWT auth & KYC dependencies
+│   │   └── routes/             # Auth, KYC, Ledger, Splits, Pay Cycles, Webhooks
+│   ├── core/                   # Config, async DB engine, security, exceptions
+│   ├── models/                 # SQLAlchemy 2.0 ORM models & enums
+│   ├── schemas/                # Pydantic v2 request/response schemas
+│   ├── services/               # Ledger, Split Engine, Inflow, PayCycle, Gateway Adapter
+│   ├── workers/                # APScheduler persistent background jobs
+│   └── main.py                 # FastAPI app factory & lifespan
+├── tests/                      # Unit & integration pytest suite
+├── seed.py                     # Realistic 600,000 NGN demo user & rules seeder
+├── postman_collection.json     # Ready-to-import Postman collection
+├── CURL_EXAMPLES.md            # Sequential cURL commands for all endpoints
+├── TOOL_CHOICE.md              # Architecture & technology trade-offs write-up
+├── Dockerfile
+├── docker-compose.yml
+├── render.yaml
+├── railway.json
+└── requirements.txt
+```
+
+## Local Setup (SQLite Quickstart)
+
+1. **Create and activate a virtual environment:**
+   ```bash
+   python -m venv .venv
+   # Windows PowerShell:
+   .venv\Scripts\Activate.ps1
+   # macOS / Linux:
+   source .venv/bin/activate
+   ```
+
+2. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. **Configure environment variables:**
+   ```bash
+   cp .env.example .env
+   ```
+   By default, `.env.example` uses `sqlite+aiosqlite:///./paysplit.db` and `PAYMENT_MODE=mock` so you can run immediately with zero external dependencies.
+
+4. **Run database migrations & seed demo data:**
+   ```bash
+   alembic upgrade head
+   python seed.py
+   ```
+   This seeds `ada.okafor@paysplit.dev` (password: `PaySplitDemo123!`) earning `600,000 NGN` (`60,000,000` kobo) monthly with:
+   - `10%` -> Emergency Fund vault
+   - `100,000 NGN` -> Mother (external bank)
+   - `50,000 NGN` -> Brother (external bank)
+   - `200,000 NGN` -> House Savings vault
+
+5. **Start the API server:**
+   ```bash
+   uvicorn app.main:app --reload
+   ```
+   - Swagger UI: http://localhost:8000/docs
+   - ReDoc: http://localhost:8000/redoc
+   - OpenAPI JSON: http://localhost:8000/openapi.json
+
+## Docker Compose Setup (API + PostgreSQL)
+
+```bash
+docker compose up --build
+```
+Then seed inside the running container:
+```bash
+docker compose exec api python seed.py
+```
+
+## Running Tests
+
+```bash
+pytest -v
+```
+
+## Environment Variables (`.env.example`)
+
+| Variable | Description | Default |
+|---|---|---|
+| `DATABASE_URL` | Async Postgres (`postgresql+asyncpg://...`) or SQLite URL | `sqlite+aiosqlite:///./paysplit.db` |
+| `JWT_SECRET_KEY` | Secret key for signing JWT access/refresh tokens | Dev placeholder (override in prod) |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Access token TTL in minutes | `30` |
+| `REFRESH_TOKEN_EXPIRE_DAYS` | Refresh token TTL in days | `7` |
+| `PAYMENT_MODE` | `mock` (sandbox simulator) or `paystack` | `mock` |
+| `PAYSTACK_SECRET_KEY` | Paystack secret key when `PAYMENT_MODE=paystack` | `sk_test_mock_key` |
+| `PAYSTACK_WEBHOOK_SECRET` | Secret used to verify `x-paystack-signature` HMAC-SHA512 | `whsec_test_mock_secret` |
+| `SCHEDULER_ENABLED` | Enable APScheduler background worker | `true` |
+| `PAY_CYCLE_CHECK_INTERVAL_SECONDS` | Interval for pay-cycle reminder/execution checks | `60` |
+| `PAYOUT_RETRY_INTERVAL_SECONDS` | Interval for failed payout retry sweeps | `30` |
+| `PAYOUT_MAX_RETRIES` | Max payout attempts before automatic ledger reversal | `3` |
+| `PAYOUT_RETRY_BASE_SECONDS` | Exponential backoff base delay in seconds | `60` |
+
+## Deployment (Render / Railway / Koyeb)
+
+- **Render:** Connect the repository; `render.yaml` provisions a free Docker web service (`paysplit-api`) and a managed PostgreSQL instance (`paysplit-db`), automatically running `alembic upgrade head` on container startup.
+- **Railway:** `railway.json` configures Dockerfile build, `/health` readiness checks, and automatic restarts. Add a PostgreSQL plugin in Railway and set `JWT_SECRET_KEY` and `PAYSTACK_WEBHOOK_SECRET`.

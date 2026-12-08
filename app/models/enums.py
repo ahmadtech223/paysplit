@@ -1,0 +1,105 @@
+from enum import StrEnum
+
+
+class KYCStatus(StrEnum):
+    UNVERIFIED = "UNVERIFIED"
+    PENDING = "PENDING"
+    VERIFIED = "VERIFIED"
+    REJECTED = "REJECTED"
+
+
+class KYCIdType(StrEnum):
+    BVN = "BVN"
+    NIN = "NIN"
+    PASSPORT = "PASSPORT"
+
+
+class AccountType(StrEnum):
+    SYSTEM_CLEARING = "SYSTEM_CLEARING"
+    USER_MAIN_WALLET = "USER_MAIN_WALLET"
+    SAVINGS_VAULT = "SAVINGS_VAULT"
+    EXTERNAL_SETTLEMENT = "EXTERNAL_SETTLEMENT"
+    FEE_REVENUE = "FEE_REVENUE"
+
+
+class NormalBalance(StrEnum):
+    DEBIT = "DEBIT"
+    CREDIT = "CREDIT"
+
+
+class EntryType(StrEnum):
+    DEBIT = "DEBIT"
+    CREDIT = "CREDIT"
+
+
+class TransactionType(StrEnum):
+    SALARY_INFLOW = "SALARY_INFLOW"
+    SPLIT_ALLOCATION = "SPLIT_ALLOCATION"
+    SAVINGS_DEPOSIT = "SAVINGS_DEPOSIT"
+    EXTERNAL_TRANSFER = "EXTERNAL_TRANSFER"
+    FEE = "FEE"
+    REVERSAL = "REVERSAL"
+
+
+class TransactionStatus(StrEnum):
+    PENDING = "PENDING"
+    POSTED = "POSTED"
+    FAILED = "FAILED"
+    REVERSED = "REVERSED"
+
+
+class RuleType(StrEnum):
+    PERCENTAGE = "PERCENTAGE"
+    FIXED = "FIXED"
+
+
+class DestinationType(StrEnum):
+    SAVINGS_VAULT = "SAVINGS_VAULT"
+    EXTERNAL_BANK = "EXTERNAL_BANK"
+
+
+class InsufficientFundsPolicy(StrEnum):
+    SKIP_AND_CONTINUE = "SKIP_AND_CONTINUE"
+    PARTIAL_FILL = "PARTIAL_FILL"
+    STOP_ON_SHORTFALL = "STOP_ON_SHORTFALL"
+
+
+class TriggerSource(StrEnum):
+    WEBHOOK = "WEBHOOK"
+    SIMULATED = "SIMULATED"
+    SCHEDULED_CYCLE = "SCHEDULED_CYCLE"
+
+
+class SplitExecutionStatus(StrEnum):
+    COMPLETED = "COMPLETED"
+    PARTIAL = "PARTIAL"
+    FAILED = "FAILED"
+
+
+class SplitItemStatus(StrEnum):
+    EXECUTED = "EXECUTED"
+    PARTIAL = "PARTIAL"
+    SKIPPED_INSUFFICIENT_FUNDS = "SKIPPED_INSUFFICIENT_FUNDS"
+    FAILED = "FAILED"
+
+
+class PayoutStatus(StrEnum):
+    PENDING = "PENDING"
+    SUCCESS = "SUCCESS"
+    FAILED = "FAILED"
+    REVERSED = "REVERSED"
+
+
+class PayCycleFrequency(StrEnum):
+    MONTHLY = "MONTHLY"
+    BIWEEKLY = "BIWEEKLY"
+    CUSTOM_CRON = "CUSTOM_CRON"
+
+
+class NotificationType(StrEnum):
+    PAY_CYCLE_REMINDER = "PAY_CYCLE_REMINDER"
+    SALARY_RECEIVED = "SALARY_RECEIVED"
+    SPLIT_COMPLETED = "SPLIT_COMPLETED"
+    SPLIT_PARTIAL = "SPLIT_PARTIAL"
+    PAYOUT_FAILED = "PAYOUT_FAILED"
+    PAYOUT_REVERSED = "PAYOUT_REVERSED"

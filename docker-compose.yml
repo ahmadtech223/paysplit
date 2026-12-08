@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: paysplit-postgres
+    environment:
+      POSTGRES_USER: paysplit
+      POSTGRES_PASSWORD: paysplit_dev_password
+      POSTGRES_DB: paysplit
+    ports:
+      - "5432:5432"
+    volumes:
+      - paysplit_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paysplit -d paysplit"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    container_name: paysplit-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_NAME: PaySplit API
+      APP_ENV: production
+      DEBUG: "false"
+      DATABASE_URL: postgresql+asyncpg://paysplit:paysplit_dev_password@postgres:5432/paysplit
+      JWT_SECRET_KEY: change-this-super-secret-jwt-key-in-production-min-32-chars
+      PAYMENT_MODE: mock
+      PAYSTACK_WEBHOOK_SECRET: whsec_test_mock_secret
+      SCHEDULER_ENABLED: "true"
+    ports:
+      - "8000:8000"
+
+volumes:
+  paysplit_pgdata:

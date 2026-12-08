@@ -1,0 +1,415 @@
+{
+  "info": {
+    "name": "PaySplit API Collection",
+    "_postman_id": "a7b9f110-1234-4a5b-9c8d-001122334455",
+    "description": "End-to-end API collection for PaySplit automated salary routing engine.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "virtualAccountNumber", "value": "" },
+    { "key": "walletId", "value": "" },
+    { "key": "vaultId", "value": "" },
+    { "key": "ruleId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01. Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "02. Register User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.tokens) {",
+              "  pm.collectionVariables.set('accessToken', json.tokens.access_token);",
+              "  pm.collectionVariables.set('refreshToken', json.tokens.refresh_token);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"ada.okafor@example.com\",\n  \"password\": \"StrongPass123!\",\n  \"full_name\": \"Ada Okafor\",\n  \"phone_number\": \"+2348012345678\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/auth/register"
+      }
+    },
+    {
+      "name": "03. Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.tokens) {",
+              "  pm.collectionVariables.set('accessToken', json.tokens.access_token);",
+              "  pm.collectionVariables.set('refreshToken', json.tokens.refresh_token);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"ada.okafor@paysplit.dev\",\n  \"password\": \"PaySplitDemo123!\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/auth/login"
+      }
+    },
+    {
+      "name": "04. Refresh JWT Tokens",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.access_token) {",
+              "  pm.collectionVariables.set('accessToken', json.access_token);",
+              "  pm.collectionVariables.set('refreshToken', json.refresh_token);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refresh_token\": \"{{refreshToken}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/auth/refresh"
+      }
+    },
+    {
+      "name": "05. Get Current User",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/auth/me"
+      }
+    },
+    {
+      "name": "06. Verify KYC & Provision Virtual Account",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.virtual_account) {",
+              "  pm.collectionVariables.set('virtualAccountNumber', json.virtual_account.account_number);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id_type\": \"BVN\",\n  \"id_number\": \"22334455667\",\n  \"date_of_birth\": \"1994-05-14\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/kyc/verify"
+      }
+    },
+    {
+      "name": "07. Get Dedicated Virtual Account",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/kyc/virtual-account"
+      }
+    },
+    {
+      "name": "08. Create Savings Vault",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.id) { pm.collectionVariables.set('vaultId', json.id); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Emergency Fund\",\n  \"is_locked\": false,\n  \"vault_goal_minor\": 120000000\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/ledger/vaults"
+      }
+    },
+    {
+      "name": "09. List Ledger Accounts",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const arr = pm.response.json();",
+              "if (Array.isArray(arr) && arr.length > 0) { pm.collectionVariables.set('walletId', arr[0].id); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/ledger/accounts"
+      }
+    },
+    {
+      "name": "10. Update Split Profile Policy",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"insufficient_funds_policy\": \"SKIP_AND_CONTINUE\",\n  \"is_active\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/splits/profile"
+      }
+    },
+    {
+      "name": "11. Create Percentage Split Rule (Savings Vault)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.id) { pm.collectionVariables.set('ruleId', json.id); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Emergency Fund (10%)\",\n  \"rule_type\": \"PERCENTAGE\",\n  \"destination_type\": \"SAVINGS_VAULT\",\n  \"percentage\": \"10.00\",\n  \"priority\": 1,\n  \"is_active\": true,\n  \"vault_account_id\": \"{{vaultId}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/splits/rules"
+      }
+    },
+    {
+      "name": "12. Create Fixed External Transfer Rule",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Mother Monthly Allowance\",\n  \"rule_type\": \"FIXED\",\n  \"destination_type\": \"EXTERNAL_BANK\",\n  \"fixed_amount_minor\": 10000000,\n  \"priority\": 2,\n  \"is_active\": true,\n  \"bank_code\": \"058\",\n  \"account_number\": \"0123456789\",\n  \"beneficiary_name\": \"Mrs. Ngozi Okafor\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/splits/rules"
+      }
+    },
+    {
+      "name": "13. List Split Rules",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/splits/rules"
+      }
+    },
+    {
+      "name": "14. Update Split Rule",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Emergency Fund Updated\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/splits/rules/{{ruleId}}"
+      }
+    },
+    {
+      "name": "15. Pause Split Rule",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/splits/rules/{{ruleId}}/pause"
+      }
+    },
+    {
+      "name": "16. Resume Split Rule",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/splits/rules/{{ruleId}}/resume"
+      }
+    },
+    {
+      "name": "17. Reorder Split Rules",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orders\": [\n    { \"rule_id\": \"{{ruleId}}\", \"priority\": 1 }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/splits/rules/reorder"
+      }
+    },
+    {
+      "name": "18. Configure Pay Cycle",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"frequency\": \"MONTHLY\",\n  \"day_of_month\": 25,\n  \"expected_salary_minor\": 60000000,\n  \"auto_execute_from_wallet\": false,\n  \"reminder_days_before\": 2,\n  \"is_active\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/pay-cycles"
+      }
+    },
+    {
+      "name": "19. Simulate Salary Deposit (Dev)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount_minor\": 60000000,\n  \"narration\": \"December 2026 Salary\"\n}"
+        },
+        "url": "{{baseUrl}}/dev/simulate-inflow"
+      }
+    },
+    {
+      "name": "20. Salary Inflow Webhook (HMAC Signed)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-paystack-signature", "value": "<compute-hmac-sha512-hex>" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event\":\"charge.success\",\"data\":{\"reference\":\"WH-SAL-2026-12\",\"amount\":60000000,\"currency\":\"NGN\",\"account_number\":\"{{virtualAccountNumber}}\",\"narration\":\"ACME Corp Payroll\"}}"
+        },
+        "url": "{{baseUrl}}/webhooks/salary-inflow"
+      }
+    },
+    {
+      "name": "21. List Split Executions",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/splits/executions"
+      }
+    },
+    {
+      "name": "22. List Payout Transfers",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/splits/payouts"
+      }
+    },
+    {
+      "name": "23. List Ledger Transactions",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/ledger/transactions"
+      }
+    },
+    {
+      "name": "24. List Account Ledger Entries",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/ledger/accounts/{{walletId}}/entries"
+      }
+    },
+    {
+      "name": "25. Trigger Pay Cycle Check & Retries",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/pay-cycles/trigger-check"
+      }
+    },
+    {
+      "name": "26. List Notifications",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/pay-cycles/notifications"
+      }
+    },
+    {
+      "name": "27. Logout (Revoke Refresh Token)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refresh_token\": \"{{refreshToken}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/auth/logout"
+      }
+    }
+  ]
+}
