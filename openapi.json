@@ -1,0 +1,3200 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PaySplit API",
+    "description": "Automated salary-splitting fintech backend featuring KYC & dedicated virtual accounts, an immutable double-entry ledger, priority-ordered percentage & fixed split rules, Paystack sandbox payouts with retries, and APScheduler pay-cycle automation.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Health Check",
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Check Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Register a new PaySplit user",
+        "operationId": "register_api_v1_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Authenticate user and issue JWT access + refresh tokens",
+        "operationId": "login_api_v1_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Rotate refresh token and issue a fresh token pair",
+        "operationId": "refresh_api_v1_auth_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Revoke a refresh token",
+        "operationId": "logout_api_v1_auth_logout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogoutRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Get current authenticated user profile",
+        "operationId": "me_api_v1_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/kyc/verify": {
+      "post": {
+        "tags": [
+          "KYC & Virtual Accounts"
+        ],
+        "summary": "Submit KYC identity details and provision a dedicated salary virtual account",
+        "operationId": "verify_kyc_api_v1_kyc_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KYCVerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KYCVerifyResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/kyc/virtual-account": {
+      "get": {
+        "tags": [
+          "KYC & Virtual Accounts"
+        ],
+        "summary": "Retrieve the authenticated user's dedicated salary virtual account",
+        "operationId": "get_virtual_account_api_v1_kyc_virtual_account_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VirtualAccountResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ledger/accounts": {
+      "get": {
+        "tags": [
+          "Double-Entry Ledger & Vaults"
+        ],
+        "summary": "List user's main wallet and savings vault accounts",
+        "operationId": "list_accounts_api_v1_ledger_accounts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AccountResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Accounts Api V1 Ledger Accounts Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ledger/vaults": {
+      "post": {
+        "tags": [
+          "Double-Entry Ledger & Vaults"
+        ],
+        "summary": "Create a new savings vault sub-account",
+        "operationId": "create_vault_api_v1_ledger_vaults_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VaultCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ledger/accounts/{account_id}/entries": {
+      "get": {
+        "tags": [
+          "Double-Entry Ledger & Vaults"
+        ],
+        "summary": "List immutable double-entry ledger lines for a specific account",
+        "operationId": "list_account_entries_api_v1_ledger_accounts__account_id__entries_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Account Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LedgerEntryResponse"
+                  },
+                  "title": "Response List Account Entries Api V1 Ledger Accounts  Account Id  Entries Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ledger/transactions": {
+      "get": {
+        "tags": [
+          "Double-Entry Ledger & Vaults"
+        ],
+        "summary": "List user's posted ledger transactions and their balanced entries",
+        "operationId": "list_transactions_api_v1_ledger_transactions_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TransactionResponse"
+                  },
+                  "title": "Response List Transactions Api V1 Ledger Transactions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/splits/profile": {
+      "get": {
+        "tags": [
+          "Split Rules Engine"
+        ],
+        "summary": "Get user's split profile and insufficient-funds policy",
+        "operationId": "get_profile_api_v1_splits_profile_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SplitProfileResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Split Rules Engine"
+        ],
+        "summary": "Update split profile policy (SKIP_AND_CONTINUE, PARTIAL_FILL, STOP_ON_SHORTFALL)",
+        "operationId": "update_profile_api_v1_splits_profile_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SplitProfileUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SplitProfileResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/splits/rules": {
+      "get": {
+        "tags": [
+          "Split Rules Engine"
+        ],
+        "summary": "List all split rules ordered by priority",
+        "operationId": "list_rules_api_v1_splits_rules_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SplitRuleResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Rules Api V1 Splits Rules Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Split Rules Engine"
+        ],
+        "summary": "Create a new percentage or fixed-amount split rule",
+        "operationId": "create_rule_api_v1_splits_rules_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SplitRuleCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SplitRuleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/splits/rules/reorder": {
+      "put": {
+        "tags": [
+          "Split Rules Engine"
+        ],
+        "summary": "Reorder split rules by priority",
+        "operationId": "reorder_rules_api_v1_splits_rules_reorder_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SplitRuleReorderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SplitRuleResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Reorder Rules Api V1 Splits Rules Reorder Put"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/splits/rules/{rule_id}": {
+      "get": {
+        "tags": [
+          "Split Rules Engine"
+        ],
+        "summary": "Get a single split rule by ID",
+        "operationId": "get_rule_api_v1_splits_rules__rule_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rule Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SplitRuleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Split Rules Engine"
+        ],
+        "summary": "Update a split rule",
+        "operationId": "update_rule_api_v1_splits_rules__rule_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rule Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SplitRuleUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SplitRuleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Split Rules Engine"
+        ],
+        "summary": "Delete a split rule",
+        "operationId": "delete_rule_api_v1_splits_rules__rule_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rule Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/splits/rules/{rule_id}/pause": {
+      "post": {
+        "tags": [
+          "Split Rules Engine"
+        ],
+        "summary": "Pause an active split rule",
+        "operationId": "pause_rule_api_v1_splits_rules__rule_id__pause_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rule Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SplitRuleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/splits/rules/{rule_id}/resume": {
+      "post": {
+        "tags": [
+          "Split Rules Engine"
+        ],
+        "summary": "Resume a paused split rule (requires KYC verification)",
+        "operationId": "resume_rule_api_v1_splits_rules__rule_id__resume_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rule Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SplitRuleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/splits/executions": {
+      "get": {
+        "tags": [
+          "Split Rules Engine"
+        ],
+        "summary": "List recent salary split execution batches and per-rule breakdowns",
+        "operationId": "list_executions_api_v1_splits_executions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SplitExecutionResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Executions Api V1 Splits Executions Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/splits/payouts": {
+      "get": {
+        "tags": [
+          "Split Rules Engine"
+        ],
+        "summary": "List external beneficiary payouts and retry/settlement status",
+        "operationId": "list_payouts_api_v1_splits_payouts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PayoutTransferResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Payouts Api V1 Splits Payouts Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/pay-cycles": {
+      "get": {
+        "tags": [
+          "Pay Cycle Scheduling"
+        ],
+        "summary": "Get the user's configured pay cycle",
+        "operationId": "get_pay_cycle_api_v1_pay_cycles_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayCycleResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Pay Cycle Scheduling"
+        ],
+        "summary": "Configure or update the user's recurring salary pay cycle",
+        "operationId": "upsert_pay_cycle_api_v1_pay_cycles_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayCycleUpsertRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayCycleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/pay-cycles/trigger-check": {
+      "post": {
+        "tags": [
+          "Pay Cycle Scheduling"
+        ],
+        "summary": "Manually trigger pay-cycle reminders and due standing split checks",
+        "operationId": "trigger_pay_cycle_check_api_v1_pay_cycles_trigger_check_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "type": "object",
+                  "title": "Response Trigger Pay Cycle Check Api V1 Pay Cycles Trigger Check Post"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/pay-cycles/retry-payouts": {
+      "post": {
+        "tags": [
+          "Pay Cycle Scheduling"
+        ],
+        "summary": "Manually trigger retry pass for failed external bank payouts",
+        "operationId": "trigger_payout_retries_api_v1_pay_cycles_retry_payouts_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "type": "object",
+                  "title": "Response Trigger Payout Retries Api V1 Pay Cycles Retry Payouts Post"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/pay-cycles/notifications": {
+      "get": {
+        "tags": [
+          "Pay Cycle Scheduling"
+        ],
+        "summary": "List notifications for pay-cycle reminders, splits, and payouts",
+        "operationId": "list_notifications_api_v1_pay_cycles_notifications_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NotificationResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Notifications Api V1 Pay Cycles Notifications Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/webhooks/salary-inflow": {
+      "post": {
+        "tags": [
+          "Payments & Webhooks"
+        ],
+        "summary": "Payment provider webhook for incoming salary deposits (HMAC-SHA512 verified)",
+        "operationId": "salary_inflow_webhook_webhooks_salary_inflow_post",
+        "parameters": [
+          {
+            "name": "x-paystack-signature",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Paystack-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InflowResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dev/simulate-inflow": {
+      "post": {
+        "tags": [
+          "Payments & Webhooks"
+        ],
+        "summary": "Simulate an incoming salary deposit for testing and live demos",
+        "operationId": "simulate_salary_inflow_dev_simulate_inflow_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulateInflowRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InflowResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccountResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          },
+          "account_type": {
+            "$ref": "#/components/schemas/AccountType"
+          },
+          "normal_balance": {
+            "$ref": "#/components/schemas/NormalBalance"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "balance_minor": {
+            "type": "integer",
+            "title": "Balance Minor"
+          },
+          "is_locked": {
+            "type": "boolean",
+            "title": "Is Locked"
+          },
+          "vault_goal_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vault Goal Minor"
+          },
+          "lock_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lock Until"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "balance_major": {
+            "type": "string",
+            "title": "Balance Major",
+            "readOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "user_id",
+          "account_type",
+          "normal_balance",
+          "name",
+          "currency",
+          "balance_minor",
+          "is_locked",
+          "vault_goal_minor",
+          "lock_until",
+          "created_at",
+          "balance_major"
+        ],
+        "title": "AccountResponse"
+      },
+      "AccountType": {
+        "type": "string",
+        "enum": [
+          "SYSTEM_CLEARING",
+          "USER_MAIN_WALLET",
+          "SAVINGS_VAULT",
+          "EXTERNAL_SETTLEMENT",
+          "FEE_REVENUE"
+        ],
+        "title": "AccountType"
+      },
+      "AuthResponse": {
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/UserResponse"
+          },
+          "tokens": {
+            "$ref": "#/components/schemas/TokenResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user",
+          "tokens"
+        ],
+        "title": "AuthResponse"
+      },
+      "DestinationType": {
+        "type": "string",
+        "enum": [
+          "SAVINGS_VAULT",
+          "EXTERNAL_BANK"
+        ],
+        "title": "DestinationType"
+      },
+      "EntryType": {
+        "type": "string",
+        "enum": [
+          "DEBIT",
+          "CREDIT"
+        ],
+        "title": "EntryType"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "InflowResponse": {
+        "properties": {
+          "idempotent_replay": {
+            "type": "boolean",
+            "title": "Idempotent Replay"
+          },
+          "inflow_transaction_id": {
+            "type": "string",
+            "title": "Inflow Transaction Id"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "gross_amount_minor": {
+            "type": "integer",
+            "title": "Gross Amount Minor"
+          },
+          "wallet_balance_after_minor": {
+            "type": "integer",
+            "title": "Wallet Balance After Minor"
+          },
+          "split_execution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitExecutionResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payouts": {
+            "items": {
+              "$ref": "#/components/schemas/PayoutTransferResponse"
+            },
+            "type": "array",
+            "title": "Payouts",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "idempotent_replay",
+          "inflow_transaction_id",
+          "reference",
+          "gross_amount_minor",
+          "wallet_balance_after_minor",
+          "split_execution"
+        ],
+        "title": "InflowResponse"
+      },
+      "InsufficientFundsPolicy": {
+        "type": "string",
+        "enum": [
+          "SKIP_AND_CONTINUE",
+          "PARTIAL_FILL",
+          "STOP_ON_SHORTFALL"
+        ],
+        "title": "InsufficientFundsPolicy"
+      },
+      "KYCIdType": {
+        "type": "string",
+        "enum": [
+          "BVN",
+          "NIN",
+          "PASSPORT"
+        ],
+        "title": "KYCIdType"
+      },
+      "KYCStatus": {
+        "type": "string",
+        "enum": [
+          "UNVERIFIED",
+          "PENDING",
+          "VERIFIED",
+          "REJECTED"
+        ],
+        "title": "KYCStatus"
+      },
+      "KYCVerifyRequest": {
+        "properties": {
+          "id_type": {
+            "$ref": "#/components/schemas/KYCIdType",
+            "examples": [
+              "BVN"
+            ]
+          },
+          "id_number": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 8,
+            "title": "Id Number",
+            "examples": [
+              "22334455667"
+            ]
+          },
+          "date_of_birth": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "title": "Date Of Birth",
+            "examples": [
+              "1994-05-14"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id_type",
+          "id_number",
+          "date_of_birth"
+        ],
+        "title": "KYCVerifyRequest"
+      },
+      "KYCVerifyResponse": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          },
+          "kyc_status": {
+            "$ref": "#/components/schemas/KYCStatus"
+          },
+          "kyc_id_type": {
+            "$ref": "#/components/schemas/KYCIdType"
+          },
+          "kyc_id_number_masked": {
+            "type": "string",
+            "title": "Kyc Id Number Masked"
+          },
+          "kyc_verified_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Kyc Verified At"
+          },
+          "virtual_account": {
+            "$ref": "#/components/schemas/VirtualAccountResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "kyc_status",
+          "kyc_id_type",
+          "kyc_id_number_masked",
+          "kyc_verified_at",
+          "virtual_account"
+        ],
+        "title": "KYCVerifyResponse"
+      },
+      "LedgerEntryResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "transaction_id": {
+            "type": "string",
+            "title": "Transaction Id"
+          },
+          "account_id": {
+            "type": "string",
+            "title": "Account Id"
+          },
+          "entry_type": {
+            "$ref": "#/components/schemas/EntryType"
+          },
+          "amount_minor": {
+            "type": "integer",
+            "title": "Amount Minor"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "balance_after_minor": {
+            "type": "integer",
+            "title": "Balance After Minor"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "amount_major": {
+            "type": "string",
+            "title": "Amount Major",
+            "readOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "transaction_id",
+          "account_id",
+          "entry_type",
+          "amount_minor",
+          "currency",
+          "balance_after_minor",
+          "created_at",
+          "amount_major"
+        ],
+        "title": "LedgerEntryResponse"
+      },
+      "LoginRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email",
+            "examples": [
+              "ada.okafor@example.com"
+            ]
+          },
+          "password": {
+            "type": "string",
+            "title": "Password",
+            "examples": [
+              "StrongPass123!"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginRequest"
+      },
+      "LogoutRequest": {
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "refresh_token"
+        ],
+        "title": "LogoutRequest"
+      },
+      "NormalBalance": {
+        "type": "string",
+        "enum": [
+          "DEBIT",
+          "CREDIT"
+        ],
+        "title": "NormalBalance"
+      },
+      "NotificationResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          },
+          "notification_type": {
+            "$ref": "#/components/schemas/NotificationType"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "is_read": {
+            "type": "boolean",
+            "title": "Is Read"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "user_id",
+          "notification_type",
+          "title",
+          "message",
+          "is_read",
+          "created_at"
+        ],
+        "title": "NotificationResponse"
+      },
+      "NotificationType": {
+        "type": "string",
+        "enum": [
+          "PAY_CYCLE_REMINDER",
+          "SALARY_RECEIVED",
+          "SPLIT_COMPLETED",
+          "SPLIT_PARTIAL",
+          "PAYOUT_FAILED",
+          "PAYOUT_REVERSED"
+        ],
+        "title": "NotificationType"
+      },
+      "PayCycleFrequency": {
+        "type": "string",
+        "enum": [
+          "MONTHLY",
+          "BIWEEKLY",
+          "CUSTOM_CRON"
+        ],
+        "title": "PayCycleFrequency"
+      },
+      "PayCycleResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          },
+          "frequency": {
+            "$ref": "#/components/schemas/PayCycleFrequency"
+          },
+          "day_of_month": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day Of Month"
+          },
+          "day_of_week": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day Of Week"
+          },
+          "cron_expression": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cron Expression"
+          },
+          "expected_salary_minor": {
+            "type": "integer",
+            "title": "Expected Salary Minor"
+          },
+          "auto_execute_from_wallet": {
+            "type": "boolean",
+            "title": "Auto Execute From Wallet"
+          },
+          "reminder_days_before": {
+            "type": "integer",
+            "title": "Reminder Days Before"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "next_run_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Next Run At"
+          },
+          "last_run_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Run At"
+          },
+          "last_reminder_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Reminder At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "user_id",
+          "frequency",
+          "day_of_month",
+          "day_of_week",
+          "cron_expression",
+          "expected_salary_minor",
+          "auto_execute_from_wallet",
+          "reminder_days_before",
+          "is_active",
+          "next_run_at",
+          "last_run_at",
+          "last_reminder_at",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PayCycleResponse"
+      },
+      "PayCycleUpsertRequest": {
+        "properties": {
+          "frequency": {
+            "$ref": "#/components/schemas/PayCycleFrequency",
+            "default": "MONTHLY"
+          },
+          "day_of_month": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 28.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day Of Month",
+            "default": 25
+          },
+          "day_of_week": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 6.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day Of Week"
+          },
+          "cron_expression": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cron Expression",
+            "examples": [
+              "0 9 25 * *"
+            ]
+          },
+          "expected_salary_minor": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Salary Minor",
+            "examples": [
+              60000000
+            ]
+          },
+          "auto_execute_from_wallet": {
+            "type": "boolean",
+            "title": "Auto Execute From Wallet",
+            "default": false
+          },
+          "reminder_days_before": {
+            "type": "integer",
+            "maximum": 14.0,
+            "minimum": 0.0,
+            "title": "Reminder Days Before",
+            "default": 2
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "expected_salary_minor"
+        ],
+        "title": "PayCycleUpsertRequest"
+      },
+      "PayoutStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "SUCCESS",
+          "FAILED",
+          "REVERSED"
+        ],
+        "title": "PayoutStatus"
+      },
+      "PayoutTransferResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          },
+          "execution_item_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Execution Item Id"
+          },
+          "ledger_transaction_id": {
+            "type": "string",
+            "title": "Ledger Transaction Id"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "title": "Idempotency Key"
+          },
+          "amount_minor": {
+            "type": "integer",
+            "title": "Amount Minor"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "bank_code": {
+            "type": "string",
+            "title": "Bank Code"
+          },
+          "account_number": {
+            "type": "string",
+            "title": "Account Number"
+          },
+          "beneficiary_name": {
+            "type": "string",
+            "title": "Beneficiary Name"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "provider_transfer_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Transfer Code"
+          },
+          "provider_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Reference"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PayoutStatus"
+          },
+          "attempt_count": {
+            "type": "integer",
+            "title": "Attempt Count"
+          },
+          "max_attempts": {
+            "type": "integer",
+            "title": "Max Attempts"
+          },
+          "next_retry_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Retry At"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "user_id",
+          "execution_item_id",
+          "ledger_transaction_id",
+          "idempotency_key",
+          "amount_minor",
+          "currency",
+          "bank_code",
+          "account_number",
+          "beneficiary_name",
+          "provider",
+          "provider_transfer_code",
+          "provider_reference",
+          "status",
+          "attempt_count",
+          "max_attempts",
+          "next_retry_at",
+          "last_error",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PayoutTransferResponse"
+      },
+      "RefreshRequest": {
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "refresh_token"
+        ],
+        "title": "RefreshRequest"
+      },
+      "RegisterRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email",
+            "examples": [
+              "ada.okafor@example.com"
+            ]
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password",
+            "examples": [
+              "StrongPass123!"
+            ]
+          },
+          "full_name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 2,
+            "title": "Full Name",
+            "examples": [
+              "Ada Okafor"
+            ]
+          },
+          "phone_number": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Number",
+            "examples": [
+              "+2348012345678"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password",
+          "full_name"
+        ],
+        "title": "RegisterRequest"
+      },
+      "RuleType": {
+        "type": "string",
+        "enum": [
+          "PERCENTAGE",
+          "FIXED"
+        ],
+        "title": "RuleType"
+      },
+      "SimulateInflowRequest": {
+        "properties": {
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id",
+            "description": "Optional user ID; defaults to authenticated user"
+          },
+          "amount_minor": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Minor",
+            "examples": [
+              60000000
+            ]
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Narration",
+            "default": "Monthly Salary Deposit"
+          }
+        },
+        "type": "object",
+        "title": "SimulateInflowRequest"
+      },
+      "SplitExecutionItemResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "rule_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule Id"
+          },
+          "rule_name": {
+            "type": "string",
+            "title": "Rule Name"
+          },
+          "rule_type": {
+            "$ref": "#/components/schemas/RuleType"
+          },
+          "destination_type": {
+            "$ref": "#/components/schemas/DestinationType"
+          },
+          "requested_amount_minor": {
+            "type": "integer",
+            "title": "Requested Amount Minor"
+          },
+          "executed_amount_minor": {
+            "type": "integer",
+            "title": "Executed Amount Minor"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SplitItemStatus"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "ledger_transaction_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ledger Transaction Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "rule_id",
+          "rule_name",
+          "rule_type",
+          "destination_type",
+          "requested_amount_minor",
+          "executed_amount_minor",
+          "status",
+          "reason",
+          "ledger_transaction_id"
+        ],
+        "title": "SplitExecutionItemResponse"
+      },
+      "SplitExecutionResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "title": "Idempotency Key"
+          },
+          "inflow_transaction_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inflow Transaction Id"
+          },
+          "trigger_source": {
+            "$ref": "#/components/schemas/TriggerSource"
+          },
+          "gross_amount_minor": {
+            "type": "integer",
+            "title": "Gross Amount Minor"
+          },
+          "allocated_amount_minor": {
+            "type": "integer",
+            "title": "Allocated Amount Minor"
+          },
+          "unallocated_remainder_minor": {
+            "type": "integer",
+            "title": "Unallocated Remainder Minor"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SplitExecutionStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SplitExecutionItemResponse"
+            },
+            "type": "array",
+            "title": "Items",
+            "default": []
+          },
+          "gross_amount_major": {
+            "type": "string",
+            "title": "Gross Amount Major",
+            "readOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "user_id",
+          "idempotency_key",
+          "inflow_transaction_id",
+          "trigger_source",
+          "gross_amount_minor",
+          "allocated_amount_minor",
+          "unallocated_remainder_minor",
+          "status",
+          "created_at",
+          "gross_amount_major"
+        ],
+        "title": "SplitExecutionResponse"
+      },
+      "SplitExecutionStatus": {
+        "type": "string",
+        "enum": [
+          "COMPLETED",
+          "PARTIAL",
+          "FAILED"
+        ],
+        "title": "SplitExecutionStatus"
+      },
+      "SplitItemStatus": {
+        "type": "string",
+        "enum": [
+          "EXECUTED",
+          "PARTIAL",
+          "SKIPPED_INSUFFICIENT_FUNDS",
+          "FAILED"
+        ],
+        "title": "SplitItemStatus"
+      },
+      "SplitProfileResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          },
+          "insufficient_funds_policy": {
+            "$ref": "#/components/schemas/InsufficientFundsPolicy"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "user_id",
+          "insufficient_funds_policy",
+          "is_active",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "SplitProfileResponse"
+      },
+      "SplitProfileUpdateRequest": {
+        "properties": {
+          "insufficient_funds_policy": {
+            "$ref": "#/components/schemas/InsufficientFundsPolicy"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "insufficient_funds_policy"
+        ],
+        "title": "SplitProfileUpdateRequest"
+      },
+      "SplitRuleCreateRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Name",
+            "examples": [
+              "Emergency Fund"
+            ]
+          },
+          "rule_type": {
+            "$ref": "#/components/schemas/RuleType"
+          },
+          "destination_type": {
+            "$ref": "#/components/schemas/DestinationType"
+          },
+          "percentage": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentage",
+            "examples": [
+              "10.00"
+            ]
+          },
+          "fixed_amount_minor": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixed Amount Minor",
+            "examples": [
+              10000000
+            ]
+          },
+          "priority": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Priority",
+            "default": 1
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "default": true
+          },
+          "vault_account_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vault Account Id"
+          },
+          "bank_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20,
+                "minLength": 3
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Code",
+            "examples": [
+              "058"
+            ]
+          },
+          "account_number": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20,
+                "minLength": 10
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Number",
+            "examples": [
+              "0123456789"
+            ]
+          },
+          "beneficiary_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 150,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beneficiary Name",
+            "examples": [
+              "Mrs. Okafor"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "rule_type",
+          "destination_type"
+        ],
+        "title": "SplitRuleCreateRequest"
+      },
+      "SplitRuleOrderItem": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "priority": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Priority"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule_id",
+          "priority"
+        ],
+        "title": "SplitRuleOrderItem"
+      },
+      "SplitRuleReorderRequest": {
+        "properties": {
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/SplitRuleOrderItem"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Orders"
+          }
+        },
+        "type": "object",
+        "required": [
+          "orders"
+        ],
+        "title": "SplitRuleReorderRequest"
+      },
+      "SplitRuleResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "profile_id": {
+            "type": "string",
+            "title": "Profile Id"
+          },
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "rule_type": {
+            "$ref": "#/components/schemas/RuleType"
+          },
+          "destination_type": {
+            "$ref": "#/components/schemas/DestinationType"
+          },
+          "percentage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentage"
+          },
+          "fixed_amount_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixed Amount Minor"
+          },
+          "priority": {
+            "type": "integer",
+            "title": "Priority"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "vault_account_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vault Account Id"
+          },
+          "bank_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Code"
+          },
+          "account_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Number"
+          },
+          "beneficiary_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beneficiary Name"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "profile_id",
+          "user_id",
+          "name",
+          "rule_type",
+          "destination_type",
+          "percentage",
+          "fixed_amount_minor",
+          "priority",
+          "is_active",
+          "vault_account_id",
+          "bank_code",
+          "account_number",
+          "beneficiary_name",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "SplitRuleResponse"
+      },
+      "SplitRuleUpdateRequest": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "percentage": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentage"
+          },
+          "fixed_amount_minor": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixed Amount Minor"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority"
+          },
+          "vault_account_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vault Account Id"
+          },
+          "bank_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20,
+                "minLength": 3
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Code"
+          },
+          "account_number": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20,
+                "minLength": 10
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Number"
+          },
+          "beneficiary_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 150,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beneficiary Name"
+          }
+        },
+        "type": "object",
+        "title": "SplitRuleUpdateRequest"
+      },
+      "TokenResponse": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "bearer"
+          },
+          "expires_in_seconds": {
+            "type": "integer",
+            "title": "Expires In Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "refresh_token",
+          "expires_in_seconds"
+        ],
+        "title": "TokenResponse"
+      },
+      "TransactionResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "title": "Idempotency Key"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          },
+          "tx_type": {
+            "$ref": "#/components/schemas/TransactionType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TransactionStatus"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "metadata_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metadata Json"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerEntryResponse"
+            },
+            "type": "array",
+            "title": "Entries",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "idempotency_key",
+          "user_id",
+          "tx_type",
+          "status",
+          "reference",
+          "description",
+          "metadata_json",
+          "created_at"
+        ],
+        "title": "TransactionResponse"
+      },
+      "TransactionStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "POSTED",
+          "FAILED",
+          "REVERSED"
+        ],
+        "title": "TransactionStatus"
+      },
+      "TransactionType": {
+        "type": "string",
+        "enum": [
+          "SALARY_INFLOW",
+          "SPLIT_ALLOCATION",
+          "SAVINGS_DEPOSIT",
+          "EXTERNAL_TRANSFER",
+          "FEE",
+          "REVERSAL"
+        ],
+        "title": "TransactionType"
+      },
+      "TriggerSource": {
+        "type": "string",
+        "enum": [
+          "WEBHOOK",
+          "SIMULATED",
+          "SCHEDULED_CYCLE"
+        ],
+        "title": "TriggerSource"
+      },
+      "UserResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "phone_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Number"
+          },
+          "kyc_status": {
+            "$ref": "#/components/schemas/KYCStatus"
+          },
+          "kyc_id_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KYCIdType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kyc_id_number_masked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kyc Id Number Masked"
+          },
+          "kyc_verified_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kyc Verified At"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "full_name",
+          "phone_number",
+          "kyc_status",
+          "kyc_id_type",
+          "kyc_id_number_masked",
+          "kyc_verified_at",
+          "is_active",
+          "created_at"
+        ],
+        "title": "UserResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VaultCreateRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 2,
+            "title": "Name",
+            "examples": [
+              "Emergency Fund"
+            ]
+          },
+          "is_locked": {
+            "type": "boolean",
+            "title": "Is Locked",
+            "default": false
+          },
+          "vault_goal_minor": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vault Goal Minor",
+            "examples": [
+              100000000
+            ]
+          },
+          "lock_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lock Until"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "VaultCreateRequest"
+      },
+      "VirtualAccountResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          },
+          "account_number": {
+            "type": "string",
+            "title": "Account Number"
+          },
+          "bank_name": {
+            "type": "string",
+            "title": "Bank Name"
+          },
+          "bank_code": {
+            "type": "string",
+            "title": "Bank Code"
+          },
+          "account_name": {
+            "type": "string",
+            "title": "Account Name"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "provider_reference": {
+            "type": "string",
+            "title": "Provider Reference"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "user_id",
+          "account_number",
+          "bank_name",
+          "bank_code",
+          "account_name",
+          "provider",
+          "provider_reference",
+          "currency",
+          "is_active",
+          "created_at"
+        ],
+        "title": "VirtualAccountResponse"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

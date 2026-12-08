@@ -62,10 +62,12 @@ paysplit/
 ├── tests/                      # Unit & integration pytest suite
 ├── seed.py                     # Realistic 600,000 NGN demo user & rules seeder
 ├── postman_collection.json     # Ready-to-import Postman collection
+├── openapi.json                # Exported OpenAPI 3.1 specification
 ├── CURL_EXAMPLES.md            # Sequential cURL commands for all endpoints
 ├── TOOL_CHOICE.md              # Architecture & technology trade-offs write-up
 ├── Dockerfile
 ├── docker-compose.yml
+├── Procfile
 ├── render.yaml
 ├── railway.json
 └── requirements.txt
@@ -159,7 +161,26 @@ pytest -v
 | `PAYOUT_MAX_RETRIES` | Max payout attempts before automatic ledger reversal | `3` |
 | `PAYOUT_RETRY_BASE_SECONDS` | Exponential backoff base delay in seconds | `60` |
 
-## Deployment (Render / Railway / Koyeb)
+## Deployment (Render Free Tier / Railway / Koyeb)
 
-- **Render:** Connect the repository; `render.yaml` provisions a free Docker web service (`paysplit-api`) and a managed PostgreSQL instance (`paysplit-db`), automatically running `alembic upgrade head` on container startup.
-- **Railway:** `railway.json` configures Dockerfile build, `/health` readiness checks, and automatic restarts. Add a PostgreSQL plugin in Railway and set `JWT_SECRET_KEY` and `PAYSTACK_WEBHOOK_SECRET`.
+### Deploy to Render (Free Tier via `render.yaml`)
+
+1. Open the Render Blueprint deploy URL for this repository:
+   https://dashboard.render.com/blueprint/new?repo=https://github.com/ahmadtech223/paysplit
+2. Sign in to Render with GitHub, select the `ahmadtech223/paysplit` repository (`main` branch), and click **Apply**.
+3. Render automatically provisions:
+   - **`paysplit-api`** (`plan: free`, Docker runtime using [Dockerfile](Dockerfile), health check `/health`, auto-generated `JWT_SECRET_KEY` and `PAYSTACK_WEBHOOK_SECRET`, and `alembic upgrade head` on startup).
+   - **`paysplit-db`** (`plan: free` managed PostgreSQL wired to `DATABASE_URL`).
+   *(If deploying with Render's native Python runtime instead of Docker, [Procfile](Procfile) provides the `web:` start command automatically.)*
+4. *(Optional)* Seed the demo user once deployed by running `python seed.py` in Render's Web Service Shell.
+
+### Live API URL
+
+> Update this URL with the exact subdomain Render assigns after clicking **Apply** above (by default `https://paysplit-api.onrender.com`, or with a Render suffix if that name is taken):
+
+- **Live Base URL (after Render deploy):** `https://paysplit-api.onrender.com` *(pending your Render Blueprint deploy)*
+- **Swagger UI:** `https://paysplit-api.onrender.com/docs`
+- **Health Check:** `https://paysplit-api.onrender.com/health`
+
+### Other Platforms
+- **Railway:** [railway.json](railway.json) configures Dockerfile build, `/health` readiness checks, and automatic restarts. Add a PostgreSQL plugin in Railway and set `JWT_SECRET_KEY` and `PAYSTACK_WEBHOOK_SECRET`.
