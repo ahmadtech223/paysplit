@@ -2,6 +2,16 @@
 
 PaySplit is a fintech backend API and execution engine that automatically routes a user's incoming salary across internal savings vaults and external beneficiary bank accounts according to priority-ordered user rules.
 
+## Overview of Approach
+
+PaySplit is designed around five core engineering principles for reliable financial automation (see [TOOL_CHOICE.md](TOOL_CHOICE.md) for deep-dive architectural rationale and trade-offs):
+
+1. **Exact Integer Money & Immutable Double-Entry Ledger:** All monetary balances and amounts are stored in minor units (`BigInteger`, e.g., Nigerian Kobo where `600,000 NGN = 60,000,000` kobo)—never floating-point numbers. Every deposit, vault transfer, external payout, and reversal creates balanced `DEBIT` and `CREDIT` lines in `ledger_entries` under an idempotent `transactions` header (`SUM(DEBIT) == SUM(CREDIT)`).
+2. **Deterministic, Priority-Ordered Split Engine:** Split calculation is isolated in a pure function (`calculate_split_allocations`) using `Decimal(..., rounding=ROUND_DOWN)` for percentage rules. Rules run in user-defined priority order and handle salary shortfalls gracefully via configurable policies (`SKIP_AND_CONTINUE`, `PARTIAL_FILL`, `STOP_ON_SHORTFALL`), always leaving unallocated funds safely in the user's main wallet.
+3. **KYC-Gated Virtual Accounts:** Users register and verify identity (BVN/NIN/Passport) before activating live split rules. Verification provisions a dedicated inbound virtual bank account per user to receive employer salary transfers.
+4. **Adapter-Based Payment Integration & Idempotent Webhooks:** `PaymentGatewayAdapter` decouples core routing logic from the payment provider, defaulting to `MockPaystackAdapter` for offline sandbox testing while supporting `PaystackPaymentAdapter` when live/test keys are configured. Incoming webhooks verify HMAC-SHA512 signatures over the raw request payload and deduplicate replays via idempotency keys.
+5. **Single-Host Scheduling & Self-Healing Payout Retries:** `APScheduler` backed by a SQLAlchemy job store checks upcoming pay-cycle reminders (`MONTHLY`, `BIWEEKLY`, `CUSTOM_CRON`), runs optional wallet-funded standing splits, and retries failed external payouts with exponential backoff—automatically posting a ledger reversal back to the main wallet if retries are exhausted.
+
 ## Key Capabilities
 
 - **Auth & KYC Onboarding:** JWT authentication (access + rotating refresh tokens, bcrypt hashing, rate limiting) and BVN/NIN verification that provisions a dedicated virtual bank account per verified user.
@@ -61,9 +71,17 @@ paysplit/
 └── requirements.txt
 ```
 
-## Local Setup (SQLite Quickstart)
+## How to Run & Try the Demo
 
-1. **Create and activate a virtual environment:**
+### Option 1: Local Setup (SQLite Quickstart)
+
+1. **Clone the repository and enter the directory:**
+   ```bash
+   git clone https://github.com/ahmadtech223/paysplit.git
+   cd paysplit
+   ```
+
+2. **Create and activate a virtual environment:**
    ```bash
    python -m venv .venv
    # Windows PowerShell:
@@ -102,7 +120,13 @@ paysplit/
    - ReDoc: http://localhost:8000/redoc
    - OpenAPI JSON: http://localhost:8000/openapi.json
 
-## Docker Compose Setup (API + PostgreSQL)
+6. **Simulate a salary deposit (with the seeded user):**
+   - Log in at `POST /api/v1/auth/login` with `ada.okafor@paysplit.dev` / `PaySplitDemo123!`.
+   - Call `POST /dev/simulate-inflow` with `{"amount_minor": 60000000}` (`600,000 NGN`).
+   - Inspect resulting balances at `GET /api/v1/ledger/accounts` (`190,000 NGN` Main Wallet, `60,000 NGN` Emergency Fund, `200,000 NGN` House Savings, plus `100,000 NGN` and `50,000 NGN` external payouts).
+   - See [CURL_EXAMPLES.md](CURL_EXAMPLES.md) or import [postman_collection.json](postman_collection.json) for every endpoint in sequence.
+
+### Option 2: Docker Compose Setup (API + PostgreSQL)
 
 ```bash
 docker compose up --build
