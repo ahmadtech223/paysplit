@@ -11,6 +11,7 @@ os.environ["SCHEDULER_ENABLED"] = "false"
 os.environ["PAYMENT_MODE"] = "mock"
 os.environ["PAYSTACK_WEBHOOK_SECRET"] = "whsec_test_mock_secret"
 os.environ["RATE_LIMIT_AUTH"] = "1000/minute"
+os.environ["EXPOSE_PASSWORD_RESET_TOKEN"] = "true"
 os.environ["RATE_LIMIT_DEFAULT"] = "1000/minute"
 
 from app.core.database import Base, create_engine_and_sessionmaker, get_db  # noqa: E402

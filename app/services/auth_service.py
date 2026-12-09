@@ -1,4 +1,6 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+import hashlib
+import secrets
 import jwt
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -12,7 +14,7 @@ from app.core.security import (
     verify_password,
 )
 from app.models.split import SplitProfile
-from app.models.user import RefreshToken, User
+from app.models.user import PasswordResetToken, RefreshToken, User
 from app.services.ledger_service import LedgerService
 
 
@@ -115,6 +117,76 @@ class AuthService:
         if stored is not None:
             stored.revoked = True
             await db.commit()
+
+
+    @staticmethod
+    async def create_password_reset_token(db: AsyncSession, email: str) -> str | None:
+        """Create a short-lived, single-use reset token; store only its SHA-256 hash."""
+        normalized_email = email.strip().lower()
+        result = await db.execute(select(User).where(User.email == normalized_email))
+        user = result.scalar_one_or_none()
+        if user is None or not user.is_active:
+            return None
+
+        now = datetime.now(timezone.utc)
+        # Invalidate any earlier unused reset tokens for this account.
+        existing = await db.execute(
+            select(PasswordResetToken).where(
+                PasswordResetToken.user_id == user.id,
+                PasswordResetToken.used_at.is_(None),
+            )
+        )
+        for old_token in existing.scalars().all():
+            old_token.used_at = now
+
+        raw_token = secrets.token_urlsafe(48)
+        token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+        settings = get_settings()
+        db.add(
+            PasswordResetToken(
+                user_id=user.id,
+                token_hash=token_hash,
+                expires_at=now + timedelta(minutes=settings.PASSWORD_RESET_TOKEN_EXPIRE_MINUTES),
+            )
+        )
+        await db.commit()
+        return raw_token
+
+    @staticmethod
+    async def reset_password(db: AsyncSession, token: str, new_password: str) -> None:
+        """Consume a valid reset token, change password, and revoke refresh sessions."""
+        token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+        result = await db.execute(
+            select(PasswordResetToken).where(PasswordResetToken.token_hash == token_hash)
+        )
+        reset_record = result.scalar_one_or_none()
+        now = datetime.now(timezone.utc)
+        if (
+            reset_record is None
+            or reset_record.used_at is not None
+            or _ensure_utc(reset_record.expires_at) <= now
+        ):
+            raise AuthenticationError("Invalid or expired password reset token")
+
+        user_result = await db.execute(select(User).where(User.id == reset_record.user_id))
+        user = user_result.scalar_one_or_none()
+        if user is None or not user.is_active:
+            raise AuthenticationError("Invalid or expired password reset token")
+
+        user.hashed_password = hash_password(new_password)
+        reset_record.used_at = now
+
+        # Revoke every existing refresh session after a password change.
+        refresh_result = await db.execute(
+            select(RefreshToken).where(
+                RefreshToken.user_id == user.id,
+                RefreshToken.revoked.is_(False),
+            )
+        )
+        for refresh_record in refresh_result.scalars().all():
+            refresh_record.revoked = True
+
+        await db.commit()
 
     @staticmethod
     async def _issue_token_pair(db: AsyncSession, user: User) -> dict:

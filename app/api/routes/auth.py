@@ -7,10 +7,14 @@ from app.core.security import limiter
 from app.models.user import User
 from app.schemas.auth import (
     AuthResponse,
+    ForgotPasswordRequest,
+    ForgotPasswordResponse,
     LoginRequest,
     LogoutRequest,
     RefreshRequest,
     RegisterRequest,
+    ResetPasswordRequest,
+    ResetPasswordResponse,
     TokenResponse,
     UserResponse,
 )
@@ -60,6 +64,44 @@ async def login(
     )
     return AuthResponse(user=UserResponse.model_validate(user), tokens=TokenResponse(**tokens))
 
+
+
+@router.post(
+    "/forgot-password",
+    response_model=ForgotPasswordResponse,
+    summary="Request a password reset token",
+)
+@limiter.limit(settings.RATE_LIMIT_AUTH)
+async def forgot_password(
+    request: Request,
+    payload: ForgotPasswordRequest,
+    db: AsyncSession = Depends(get_db),
+) -> ForgotPasswordResponse:
+    token = await AuthService.create_password_reset_token(db, str(payload.email))
+    # Returning the token is permitted only for local development/testing.
+    expose_token = (
+        settings.EXPOSE_PASSWORD_RESET_TOKEN
+        and settings.APP_ENV.lower() not in {"production", "prod"}
+    )
+    return ForgotPasswordResponse(
+        message="If an active account exists for this email, a password reset token has been created.",
+        reset_token=token if expose_token else None,
+        expires_in_seconds=settings.PASSWORD_RESET_TOKEN_EXPIRE_MINUTES * 60,
+    )
+
+
+@router.post(
+    "/reset-password",
+    response_model=ResetPasswordResponse,
+    summary="Set a new password using a one-time reset token",
+)
+@limiter.limit(settings.RATE_LIMIT_AUTH)
+async def reset_password(
+    payload: ResetPasswordRequest,
+    db: AsyncSession = Depends(get_db),
+) -> ResetPasswordResponse:
+    await AuthService.reset_password(db, payload.token, payload.new_password)
+    return ResetPasswordResponse(message="Password has been reset successfully. Please log in again.")
 
 @router.post(
     "/refresh",
