@@ -149,6 +149,15 @@ docker compose exec api python seed.py
 pytest -v
 ```
 
+
+### Password reset
+
+- `POST /api/v1/auth/forgot-password` accepts an email address and creates a random, single-use reset token valid for 15 minutes (configurable).
+- `POST /api/v1/auth/reset-password` accepts the token and a new password (minimum 8 characters).
+- Only a SHA-256 hash of the reset token is stored. A successful reset consumes the token and revokes the user's existing refresh sessions.
+- For local development/testing only, set `EXPOSE_PASSWORD_RESET_TOKEN=true` to include the token in the forgot-password response. The API forcibly suppresses this response field when `APP_ENV=production`.
+- **Production limitation:** because no email/SMS delivery or other proof-of-ownership channel is configured, a production user cannot receive the reset token through this flow. Do not enable token exposure in production; integrate a trusted delivery channel or use an authenticated/admin-assisted password recovery process first.
+
 ## Environment Variables (`.env.example`)
 
 | Variable | Description | Default |
