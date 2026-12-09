@@ -51,6 +51,10 @@ class Settings(BaseSettings):
     RATE_LIMIT_DEFAULT: str = "100/minute"
     RATE_LIMIT_AUTH: str = "20/minute"
 
+    # Never expose password reset tokens in production.
+    EXPOSE_PASSWORD_RESET_TOKEN: bool = False
+    PASSWORD_RESET_TOKEN_EXPIRE_MINUTES: int = 15
+
     @model_validator(mode="after")
     def derive_database_urls(self) -> "Settings":
         """Normalize DATABASE_URL into async and sync SQLAlchemy URLs."""
